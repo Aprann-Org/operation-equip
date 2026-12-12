@@ -14,6 +14,7 @@ import {
 } from '@/lib/types'
 import { bulkUpdateEquipment } from './actions'
 import { CLEAR_VALUE, type BulkEditState } from './bulk-edit'
+import { StatusEmailPanel } from './StatusEmailPanel'
 import { MAX_REPORT_ROWS, reportHref } from './report/config'
 import { SORT_COLUMNS, formatDate, sortHref, type SortDir, type SortKey } from './table-config'
 import styles from './EquipmentTable.module.css'
@@ -42,6 +43,8 @@ export type PickerOption = { id: string; name: string }
 type Props = {
   rows: EquipmentRow[]
   canBulkEdit: boolean
+  /** Allow-listed accounts (beta) can email sponsors a status update for the selected devices. */
+  canSendEmails: boolean
   donorOrgs: PickerOption[]
   destinationOrgs: PickerOption[]
   technicians: PickerOption[]
@@ -57,6 +60,7 @@ const initialState: BulkEditState = { error: null, message: null }
 export function EquipmentTable({
   rows,
   canBulkEdit,
+  canSendEmails,
   donorOrgs,
   destinationOrgs,
   technicians,
@@ -65,6 +69,7 @@ export function EquipmentTable({
   activeDir,
 }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [emailOpen, setEmailOpen] = useState(false)
   const [stageValue, setStageValue] = useState('')
   const [clearSource, setClearSource] = useState(false)
   // Remounts the fields after a successful apply so they reset to "unchanged"
@@ -79,7 +84,7 @@ export function EquipmentTable({
       const result = await bulkUpdateEquipment(state, formData)
       setState(result)
       if (result.message) {
-        setSelected(new Set())
+        clearSelection()
         setStageValue('')
         setClearSource(false)
         setFormKey((k) => k + 1)
@@ -125,6 +130,11 @@ export function EquipmentTable({
     })
   }
 
+  function clearSelection() {
+    setSelected(new Set())
+    setEmailOpen(false)
+  }
+
   function toggleAll() {
     anchorId.current = null
     setSelected(allSelected ? new Set() : new Set(visibleIds))
@@ -151,6 +161,17 @@ export function EquipmentTable({
     </a>
   )
 
+  const emailButton = canSendEmails ? (
+    <button
+      type="button"
+      className="btn btn-secondary btn-sm"
+      onClick={() => setEmailOpen((open) => !open)}
+      aria-expanded={emailOpen}
+    >
+      Email sponsors…
+    </button>
+  ) : null
+
   return (
     <>
       {!canBulkEdit && selectedIds.length > 0 && (
@@ -161,10 +182,11 @@ export function EquipmentTable({
               Side-by-side status and test results for the selected devices.
             </span>
             {reportButton}
+            {emailButton}
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => setSelected(new Set())}
+              onClick={clearSelection}
             >
               Clear selection
             </button>
@@ -188,10 +210,11 @@ export function EquipmentTable({
               Fields left on “Unchanged” or blank are not touched.
             </span>
             {reportButton}
+            {emailButton}
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => setSelected(new Set())}
+              onClick={clearSelection}
               disabled={pending}
             >
               Clear selection
@@ -370,6 +393,10 @@ export function EquipmentTable({
             </button>
           </div>
         </form>
+      )}
+
+      {canSendEmails && emailOpen && selectedIds.length > 0 && (
+        <StatusEmailPanel ids={selectedIds} onClose={() => setEmailOpen(false)} />
       )}
 
       {state.message && selectedIds.length === 0 && (

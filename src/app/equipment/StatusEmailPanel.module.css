@@ -1,0 +1,172 @@
+.panel {
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 0.8rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.8rem;
+}
+
+.checkbox,
+.recipientHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.checkbox input,
+.recipientHead input {
+  accent-color: var(--blue);
+  margin: 0;
+  cursor: pointer;
+}
+
+.warning {
+  margin-bottom: 0.8rem;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--amber);
+  background: var(--amber-light);
+  border-radius: 6px;
+}
+
+.empty {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 0.8rem;
+}
+
+.recipients {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.recipient {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.recipientName {
+  font-weight: 600;
+}
+
+.recipientEmail {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.kind {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.devices {
+  list-style: none;
+  margin: 0.45rem 0 0 1.4rem;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.deviceName {
+  color: var(--text-secondary);
+}
+
+.sentNote {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--amber);
+}
+
+.emailPreview {
+  margin: 0.5rem 0 0 1.4rem;
+  font-size: 12px;
+}
+
+.emailPreview summary,
+.skipped summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.emailBody {
+  margin-top: 0.4rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--bg);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.skipped {
+  font-size: 13px;
+  margin-bottom: 0.8rem;
+}
+
+.skipped ul {
+  margin: 0.4rem 0 0 1.2rem;
+  color: var(--text-secondary);
+}
+
+.success {
+  margin-bottom: 0.8rem;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--green);
+  background: var(--green-light);
+  border-radius: 6px;
+}
+
+.failures {
+  margin: 0 0 0.8rem 1.2rem;
+  font-size: 12px;
+  color: var(--red);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.bcc {
+  font-size: 12px;
+  color: var(--text-muted);
+}

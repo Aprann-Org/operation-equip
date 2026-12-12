@@ -1,5 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
 import { getCurrentUserContext } from '@/lib/auth'
+import { canSendEmails } from '@/lib/email/sendgrid'
 import {
   ALL_STAGES,
   COSMETIC_CONDITIONS,
@@ -365,6 +366,7 @@ export default async function EquipmentPage({
           <EquipmentTable
             rows={rows}
             canBulkEdit={!!ctx?.isSuperAdmin}
+            canSendEmails={canSendEmails(ctx?.email)}
             donorOrgs={donorOrgs}
             destinationOrgs={destinationOrgs}
             technicians={technicians}

@@ -82,11 +82,29 @@ What each variable does:
 | `SUPABASE_SERVICE_ROLE_KEY`     | Yes, for Settings → Users | Inviting users and reading auth users ([admin.ts](../src/utils/supabase/admin.ts)). The rest of the app works without it. |
 | `NEXT_PUBLIC_APP_URL`           | No                        | Redirect target in invite and password-reset emails                                                                       |
 
-The code reads only these four variables. If a teammate's `.env.local` also has `POSTGRES_*` or `SUPABASE_JWT_SECRET` entries (a Vercel/Supabase integration adds them), the app ignores them, so you don't need to add them.
+The code reads only these four Supabase variables, plus the optional email variables below. If a teammate's `.env.local` also has `POSTGRES_*` or `SUPABASE_JWT_SECRET` entries (a Vercel/Supabase integration adds them), the app ignores them, so you don't need to add them.
 
 **Keep `SUPABASE_SERVICE_ROLE_KEY` secret.** It has full access to your database. If it leaks, rotate it in the dashboard.
 
 Restart `npm run dev` after changing `.env.local`. Next.js reads it only at startup.
+
+### Optional: sponsor emails (SendGrid)
+
+Sponsors can be emailed a status update for the devices selected on the Equipment list ("Email sponsors…"). While this is in beta, only the accounts in `EMAIL_SENDERS` in [sendgrid.ts](../src/lib/email/sendgrid.ts) see the button or can send. Sending goes through SendGrid's API ([sendgrid.ts](../src/lib/email/sendgrid.ts)). Without these variables the app still runs: the preview works and sending reports that email isn't configured.
+
+```bash
+# SendGrid API key with Mail Send permission. SERVER-ONLY.
+SENDGRID_API_KEY=SG....
+# Must be a sender or domain verified in SendGrid.
+EMAIL_FROM_ADDRESS=updates@aprann.org
+EMAIL_FROM_NAME=Aprann
+# Optional. Where replies go.
+EMAIL_REPLY_TO=
+# Dev: send every email here instead of to the real recipient.
+EMAIL_OVERRIDE_TO=you@example.com
+```
+
+**In a dev sandbox, set `EMAIL_OVERRIDE_TO` to your own address.** Every email is also BCC'd to vince@aprann.org (`ALWAYS_BCC` in sendgrid.ts).
 
 ---
 
@@ -102,6 +120,7 @@ The schema lives in [`supabase/migrations/`](./migrations). The files are timest
 20260915000000_equipment_spec_history.sql
 20260924000000_add_in_country_stage.sql
 20261023000000_add_shipped_stage.sql
+20261212000000_email_log.sql
 ```
 
 Run `ls supabase/migrations` for the current list. New migrations get added over time.
