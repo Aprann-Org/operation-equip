@@ -12,14 +12,13 @@ import {
 } from '@/lib/types'
 import { formatDate } from '../table-config'
 import { MAX_REPORT_ROWS } from './config'
+import { parseIds, toCsv } from './report-utils'
 import { ReportActions } from './ReportActions'
 import styles from './page.module.css'
 
 export const metadata: Metadata = {
   title: 'Test Report · Operation Equip',
 }
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type ResultType = 'boolean' | 'text' | 'numeric'
 
@@ -81,24 +80,11 @@ function displayName(u: { first_name: string; last_name: string; email: string }
   return [u.first_name, u.last_name].filter(Boolean).join(' ') || u.email
 }
 
-function parseIds(raw: string | string[] | undefined): string[] {
-  const values = Array.isArray(raw) ? raw : raw ? [raw] : []
-  const ids = values.flatMap((v) => v.split(',')).map((v) => v.trim()).filter((v) => UUID_RE.test(v))
-  return Array.from(new Set(ids))
-}
-
 function resultText(r: Result | undefined): string {
   if (!r) return ''
   if (r.item?.result_type === 'boolean') return r.result_boolean ? 'Pass' : 'Fail'
   if (r.item?.result_type === 'numeric') return r.result_numeric != null ? String(r.result_numeric) : ''
   return r.result_text ?? ''
-}
-
-/** Quote for CSV, and neutralise free text that a spreadsheet would run as a formula. */
-function csvCell(value: string | number | null | undefined): string {
-  let s = value == null ? '' : String(value)
-  if (/^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s))) s = `'${s}`
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
 export default async function EquipmentReportPage({
@@ -311,7 +297,7 @@ export default async function EquipmentReportPage({
       ...csvLabels.map((label) => resultText(d.results.get(label))),
     ])
   )
-  const csv = [csvHeader, ...csvRows].map((row) => row.map(csvCell).join(',')).join('\r\n')
+  const csv = toCsv([csvHeader, ...csvRows])
 
   const today = new Date().toISOString().slice(0, 10)
   const missing = ids.length - allDevices.length

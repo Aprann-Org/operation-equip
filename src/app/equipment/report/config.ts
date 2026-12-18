@@ -12,3 +12,7 @@ export const MAX_REPORT_ROWS = 200
 export function reportHref(ids: string[]): string {
   return `/equipment/report?ids=${ids.join(',')}`
 }
+
+export function sponsorReportHref(ids: string[]): string {
+  return `/equipment/report/sponsors?ids=${ids.join(',')}`
+}

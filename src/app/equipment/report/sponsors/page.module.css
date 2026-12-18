@@ -1,0 +1,38 @@
+/* Layout, tiles and table styles come from ../page.module.css; these are the sponsor-specific bits. */
+
+.email {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.noEmail {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--amber);
+}
+
+.tone_good { color: var(--green); }
+.tone_warn { color: var(--amber); }
+
+.sent {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.notSent {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.stale {
+  color: var(--amber) !important;
+}
+
+.failed {
+  color: var(--red) !important;
+}

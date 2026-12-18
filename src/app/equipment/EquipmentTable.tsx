@@ -15,7 +15,7 @@ import {
 import { bulkUpdateEquipment } from './actions'
 import { CLEAR_VALUE, type BulkEditState } from './bulk-edit'
 import { StatusEmailPanel } from './StatusEmailPanel'
-import { MAX_REPORT_ROWS, reportHref } from './report/config'
+import { MAX_REPORT_ROWS, reportHref, sponsorReportHref } from './report/config'
 import { SORT_COLUMNS, formatDate, sortHref, type SortDir, type SortKey } from './table-config'
 import styles from './EquipmentTable.module.css'
 
@@ -141,24 +141,28 @@ export function EquipmentTable({
   }
 
   // Opens in a new tab so the selection survives a trip to the report.
-  const reportButton = selectedIds.length > MAX_REPORT_ROWS ? (
-    <button
-      type="button"
-      className="btn btn-secondary btn-sm"
-      disabled
-      title={`Reports cover up to ${MAX_REPORT_ROWS} devices — narrow the selection`}
-    >
-      Test report
-    </button>
-  ) : (
-    <a
-      href={reportHref(selectedIds)}
-      target="_blank"
-      rel="noopener"
-      className="btn btn-secondary btn-sm"
-    >
-      Test report
-    </a>
+  function reportLink(label: string, href: string) {
+    return selectedIds.length > MAX_REPORT_ROWS ? (
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm"
+        disabled
+        title={`Reports cover up to ${MAX_REPORT_ROWS} devices — narrow the selection`}
+      >
+        {label}
+      </button>
+    ) : (
+      <a href={href} target="_blank" rel="noopener" className="btn btn-secondary btn-sm">
+        {label}
+      </a>
+    )
+  }
+
+  const reportButton = (
+    <>
+      {reportLink('Test report', reportHref(selectedIds))}
+      {reportLink('Sponsor report', sponsorReportHref(selectedIds))}
+    </>
   )
 
   const emailButton = canSendEmails ? (
@@ -179,7 +183,7 @@ export function EquipmentTable({
           <div className={styles.bulkHeader} style={{ marginBottom: 0 }}>
             <span className={styles.bulkCount}>{selectedIds.length} selected</span>
             <span className={styles.bulkHint}>
-              Side-by-side status and test results for the selected devices.
+              Reports on test results or sponsorship for the selected devices.
             </span>
             {reportButton}
             {emailButton}
