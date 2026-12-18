@@ -17,6 +17,23 @@ export const ACTIVE_STAGES: EquipmentStage[] = [
   'in_support',
 ]
 
+/** Stages where the technician still has hands-on work. Past these, tech_due_date no longer applies. */
+export const BENCH_STAGES: EquipmentStage[] = [
+  'acquired',
+  'received',
+  'in_process',
+  'ready_for_distribution',
+]
+
+export function isOnBench(stage: EquipmentStage): boolean {
+  return BENCH_STAGES.includes(stage)
+}
+
+/** Days until the tech due date, or null once the device has left the bench. */
+export function benchDaysUntilDue(item: { stage: EquipmentStage; daysUntilDue: number | null }): number | null {
+  return isOnBench(item.stage) ? item.daysUntilDue : null
+}
+
 export type WorkView = 'active' | 'overdue' | 'in_process' | 'blocked' | 'done'
 
 export const WORK_VIEWS: { key: WorkView; label: string }[] = [
@@ -66,7 +83,8 @@ export function daysUntil(date: string | null): number | null {
 export type DueTone = 'overdue' | 'soon' | 'later' | 'none'
 
 /** Human phrasing plus the urgency tone the row is coloured by. */
-export function describeDue(days: number | null): { label: string; tone: DueTone } {
+export function describeDue(days: number | null, stage?: EquipmentStage): { label: string; tone: DueTone } {
+  if (stage && !isOnBench(stage)) return { label: 'Off the bench', tone: 'none' }
   if (days === null) return { label: 'No due date', tone: 'none' }
   if (days < 0) {
     const n = Math.abs(days)
@@ -83,16 +101,18 @@ export function describeDue(days: number | null): { label: string; tone: DueTone
  * and `internal_id` keeps the order stable across renders.
  */
 export function byUrgency(a: WorkItem, b: WorkItem): number {
-  const ad = a.daysUntilDue ?? Number.POSITIVE_INFINITY
-  const bd = b.daysUntilDue ?? Number.POSITIVE_INFINITY
+  const ad = benchDaysUntilDue(a) ?? Number.POSITIVE_INFINITY
+  const bd = benchDaysUntilDue(b) ?? Number.POSITIVE_INFINITY
   if (ad !== bd) return ad - bd
   return a.internalId.localeCompare(b.internalId)
 }
 
 export function matchesView(item: WorkItem, view: WorkView): boolean {
   switch (view) {
-    case 'overdue':
-      return item.daysUntilDue !== null && item.daysUntilDue <= 0 && isActive(item)
+    case 'overdue': {
+      const days = benchDaysUntilDue(item)
+      return days !== null && days <= 0
+    }
     case 'in_process':
       return item.stage === 'in_process'
     case 'blocked':

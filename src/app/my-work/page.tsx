@@ -14,6 +14,7 @@ import { ClaimButton, RowActions } from './RowActions'
 import { getMyWorkItems, one } from './data'
 import {
   ACTIVE_STAGES,
+  benchDaysUntilDue,
   WORK_VIEWS,
   byUrgency,
   daysUntil,
@@ -66,7 +67,10 @@ export default async function MyWorkPage({
   const visible = items.filter((i) => matchesView(i, view)).sort(byUrgency)
 
   const active = items.filter((i) => matchesView(i, 'active'))
-  const dueSoon = active.filter((i) => i.daysUntilDue !== null && i.daysUntilDue > 0 && i.daysUntilDue <= 7).length
+  const dueSoon = active.filter((i) => {
+    const d = benchDaysUntilDue(i)
+    return d !== null && d > 0 && d <= 7
+  }).length
   const openThreads = active.reduce((sum, i) => sum + i.openThreads, 0)
 
   const claimable = (claimableRes.data ?? []).map((e) => ({
@@ -149,7 +153,7 @@ export default async function MyWorkPage({
       ) : (
         <div className={styles.queue}>
           {visible.map((item) => {
-            const due = describeDue(item.daysUntilDue)
+            const due = describeDue(item.daysUntilDue, item.stage)
             const pct = item.checklistTotal
               ? Math.round((item.checklistDone / item.checklistTotal) * 100)
               : 0
@@ -262,7 +266,7 @@ export default async function MyWorkPage({
                 </thead>
                 <tbody>
                   {claimable.map((c) => {
-                    const due = describeDue(c.daysUntilDue)
+                    const due = describeDue(c.daysUntilDue, c.stage)
                     return (
                       <tr key={c.id}>
                         <td>

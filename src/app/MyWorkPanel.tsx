@@ -16,7 +16,7 @@ const PREVIEW_LIMIT = 4
  */
 export function MyWorkPanel({ items }: { items: WorkItem[] }) {
   const active = items.filter((i) => matchesView(i, 'active')).sort(byUrgency)
-  const overdue = active.filter((i) => i.daysUntilDue !== null && i.daysUntilDue <= 0).length
+  const overdue = active.filter((i) => matchesView(i, 'overdue')).length
   const blocked = active.filter((i) => i.subStatus === 'blocked').length
   const preview = active.slice(0, PREVIEW_LIMIT)
   const remaining = active.length - preview.length
@@ -49,7 +49,7 @@ export function MyWorkPanel({ items }: { items: WorkItem[] }) {
         <>
           <div className={styles.list}>
             {preview.map((item) => {
-              const due = describeDue(item.daysUntilDue)
+              const due = describeDue(item.daysUntilDue, item.stage)
               const pct = item.checklistTotal
                 ? Math.round((item.checklistDone / item.checklistTotal) * 100)
                 : 0
