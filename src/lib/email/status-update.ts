@@ -12,41 +12,55 @@ export type RecipientKind = 'sponsor' | 'donor'
 
 /**
  * How each stage reads to a sponsor. `sentence` completes "the laptop you
- * sponsored …"; `short` is the per-laptop status line in a multi-laptop email.
+ * sponsored …"; `short` is the per-laptop status line in a multi-laptop email;
+ * `subject` completes "Your laptop …" in a single-laptop subject line.
  * Retired is deliberately absent — that's not news to send in a form email.
+ *
+ * In practice the email goes out at `shipped`; the other stages are kept so a
+ * send at any stage still reads correctly.
  */
-export const STATUS_PHRASES: Partial<Record<EquipmentStage, { sentence: string; short: string }>> = {
+export const STATUS_PHRASES: Partial<
+  Record<EquipmentStage, { sentence: string; short: string; subject: string }>
+> = {
   acquired: {
     sentence: 'has been acquired and will soon be refurbished for a student in Haiti',
     short: 'Acquired, waiting to be refurbished',
+    subject: 'is on its way to our workshop',
   },
   received: {
     sentence: 'has arrived at our workshop and is waiting to be refurbished',
     short: 'Received at our workshop',
+    subject: 'has arrived at our workshop',
   },
   in_process: {
     sentence: 'is being refurbished and tested by our team',
     short: 'Being refurbished and tested',
+    subject: 'is being refurbished',
   },
   ready_for_distribution: {
     sentence: 'has been refurbished and tested, and is ready to ship to Haiti',
     short: 'Ready to ship to Haiti',
+    subject: 'is ready to ship to Haiti',
   },
   shipped: {
-    sentence: 'has been shipped to Haiti',
+    sentence: 'has been refurbished, tested and shipped to Haiti',
     short: 'Shipped to Haiti',
+    subject: 'is on its way to Haiti',
   },
   in_country: {
     sentence: 'has arrived in Haiti',
     short: 'Arrived in Haiti',
+    subject: 'has arrived in Haiti',
   },
   distributed: {
     sentence: 'has been delivered to its new user in Haiti',
     short: 'Delivered in Haiti',
+    subject: 'has been delivered in Haiti',
   },
   in_support: {
     sentence: 'is in use in Haiti, and our team is helping keep it running',
     short: 'In use in Haiti',
+    subject: 'is in use in Haiti',
   },
 }
 
@@ -95,24 +109,29 @@ export function buildStatusUpdateEmail(input: {
   const { kind, devices } = input
   const multiple = devices.length > 1
   const verb = kind === 'sponsor' ? 'sponsored' : 'donated'
-  const thanks =
-    kind === 'sponsor'
-      ? 'Thank you for your laptop sponsorship!'
-      : 'Thank you for your laptop donation!'
+  const gerund = kind === 'sponsor' ? 'sponsoring' : 'donating'
   const greeting = `Dear ${input.name?.trim() || 'friend'},`
 
   const subject = multiple
-    ? `An update on the laptops you ${verb}`
-    : `Your ${verb} laptop: ${STATUS_PHRASES[devices[0].stage]?.short ?? 'an update'}`
+    ? `An update on your ${devices.length} laptops`
+    : `Your laptop ${STATUS_PHRASES[devices[0].stage]?.subject ?? 'has an update'}`
 
+  const delivered = !multiple && devices[0].stage === 'distributed'
   const intro = multiple
-    ? `${thanks} Here is an update on the ${devices.length} laptops you ${verb}:`
-    : `${thanks} We wanted to let you know that the laptop you ${verb} ${
-        STATUS_PHRASES[devices[0].stage]?.sentence ?? 'has an update'
-      }.`
+    ? `Thank you again for ${gerund} these laptops. We wanted to let you know where each of them is:`
+    : delivered
+      ? `This is the update we've been looking forward to sending: the laptop you ${verb} has ` +
+        `been delivered to its new user in Haiti. Thank you for making that possible.`
+      : `Thank you again for ${gerund} a laptop. We wanted to let you know that it ${
+          STATUS_PHRASES[devices[0].stage]?.sentence ?? 'has an update'
+        }.`
 
-  const closing = 'We will provide further updates later on if possible.'
-  const signoff = ['Thanks,', 'Vince and the Aprann Team']
+  // No promise of further form emails: the next news, if any, is a personal
+  // note or photo, sent when there's one to share.
+  const closing = multiple
+    ? 'We hope to be able to share more down the line, perhaps a note or photo from Haiti.'
+    : 'We hope to be able to share more about it down the line, perhaps a note or photo from Haiti.'
+  const signoff = ['With gratitude,', 'Vince and the Aprann team']
 
   // ── Plain text ──────────────────────────────────────────
   const textBlocks = devices.map((d) => {
